@@ -223,6 +223,15 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
 .rc-meta .k{color:var(--muted-2)}
 .rc-price{margin-top:8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .rc-price small{font-weight:400;color:var(--muted-2);font-size:12px;margin-left:6px}
+.rc-img{
+  display:block;width:100%;height:150px;object-fit:cover;object-position:center 40%;
+  border-radius:10px;border:1px solid var(--line);background:#F4EFEC;margin-bottom:11px;
+}
+.rc-tag.preset{color:#9A4A61;background:var(--pink-soft);border-color:var(--pink-line)}
+.sheet-img{
+  display:block;width:100%;height:200px;object-fit:cover;object-position:center 38%;
+  border-radius:12px;border:1px solid var(--line);background:#F4EFEC;margin:2px 0 12px;
+}
 .empty-note{
   border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;
   color:var(--muted-2);font-size:13px;line-height:1.6;background:#fff;
@@ -687,6 +696,44 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
   function itemsFrom(list) {
     return list.map(function (label) { return { id: uid(), label: label }; });
   }
+  function cloneList(list) {
+    return (list || []).map(function (x) { return Object.assign({}, x); });
+  }
+
+  /* 기본 레시피 : 앱에 늘 들어 있는 프리셋. 저장된 레시피를 덮어쓰지 않고 빠진 것만 채워 넣어요. */
+  var PRESET_RECIPES = [
+    {
+      id: 'preset-red-mat-pearl', preset: true,
+      name: '레드 매트 × 시럽 진주 아트', cat: '포인트',
+      colors: '레드 무광 : 바이레드 9번 + 매트탑 / 포인트 : 누드 시럽(투명) + 유광탑',
+      parts: '반진주 10호·11호 + 실버 쇠볼(반참) 2호',
+      mins: '', price: '',
+      img: 'assets/red-mat-pearl.jpg'
+    }
+  ];
+
+  var SAMPLE_RECIPES = [
+    {
+      id: 'sample1', sample: true, name: '겨울 딥네이비 도트', cat: '시즌',
+      colors: 'BY MUSE BS001 딥네이비 + 아이스 실버 자석',
+      parts: '미니 스톤 3개', mins: 120, price: 70000
+    },
+    {
+      id: 'sample2', sample: true, name: '누드 시럽 + 리본 포인트', cat: '포인트',
+      colors: '시럽 누드 2겹 + 화이트 리본 스티커',
+      parts: '리본 스티커 2개', mins: 90, price: 55000
+    }
+  ];
+
+  function mergeRecipes(saved, removed) {
+    var out = Array.isArray(saved) ? saved.slice() : cloneList(SAMPLE_RECIPES);
+    var skip = Array.isArray(removed) ? removed : [];
+    var add = PRESET_RECIPES.filter(function (pr) {
+      if (skip.indexOf(pr.id) !== -1) return false;
+      return !out.some(function (r) { return r && r.id === pr.id; });
+    }).map(function (pr) { return Object.assign({}, pr); });
+    return add.concat(out);
+  }
 
   function defaults() {
     return {
@@ -699,18 +746,8 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
         partsCount: 0, partsUnit: 3000,
         deposit: false
       },
-      recipes: [
-        {
-          id: 'sample1', sample: true, name: '겨울 딥네이비 도트', cat: '시즌',
-          colors: 'BY MUSE BS001 딥네이비 + 아이스 실버 자석',
-          parts: '미니 스톤 3개', mins: 120, price: 70000
-        },
-        {
-          id: 'sample2', sample: true, name: '누드 시럽 + 리본 포인트', cat: '포인트',
-          colors: '시럽 누드 2겹 + 화이트 리본 스티커',
-          parts: '리본 스티커 2개', mins: 90, price: 55000
-        }
-      ],
+      recipes: cloneList(PRESET_RECIPES).concat(cloneList(SAMPLE_RECIPES)),
+      removedPresets: [],
       checklist: {
         date: today(),
         openItems: itemsFrom(OPEN_DEFAULT),
@@ -737,7 +774,8 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
     ch.close = (ch.close && typeof ch.close === 'object') ? ch.close : {};
     return {
       quote: q,
-      recipes: Array.isArray(p.recipes) ? p.recipes : d.recipes,
+      recipes: mergeRecipes(p.recipes, p.removedPresets),
+      removedPresets: Array.isArray(p.removedPresets) ? p.removedPresets.slice() : [],
       checklist: ch,
       stock: Array.isArray(p.stock) ? p.stock : d.stock,
       caption: Object.assign({}, d.caption, p.caption || {}),
@@ -1054,9 +1092,10 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
         if (r.parts) meta.push('<span><span class="k">파츠</span> ' + esc(r.parts) + '</span>');
         if (r.mins) meta.push('<span><span class="k">시간</span> ' + esc(r.mins) + '분</span>');
         return '<div class="rc" role="button" tabindex="0" data-id="' + esc(r.id) + '">' +
+          (r.img ? '<img class="rc-img" src="' + esc(r.img) + '" alt="' + esc((r.name || '아트') + ' 참고 이미지') + '" loading="lazy" decoding="async" />' : '') +
           '<div class="rc-top">' +
             '<div class="rc-name">' + esc(r.name || '이름 없는 아트') + '</div>' +
-            '<span class="rc-tag' + (r.sample ? ' sample' : '') + '">' + esc(r.sample ? '예시' : (r.cat || '아트')) + '</span>' +
+            '<span class="rc-tag' + (r.sample ? ' sample' : (r.preset ? ' preset' : '')) + '">' + esc(r.sample ? '예시' : (r.preset ? '기본' : (r.cat || '아트'))) + '</span>' +
           '</div>' +
           (meta.length ? '<div class="rc-meta">' + meta.join('') + '</div>' : '') +
           (r.price ? '<div class="rc-price">' + fmt(r.price) + '원<small>시술가</small></div>' : '') +
@@ -1089,6 +1128,7 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
       '<div class="sheet-head"><h3>' + (isEdit ? '아트 수정' : '새 아트 등록') + '</h3>' +
         '<button type="button" class="x" data-close="1" aria-label="닫기">✕</button></div>' +
       '<div class="sheet-body">' +
+        (r.img ? '<img class="sheet-img" src="' + esc(r.img) + '" alt="' + esc((r.name || '아트') + ' 참고 이미지') + '" />' : '') +
         '<label class="field"><span>아트 이름</span>' +
           '<input class="input" id="rfName" maxlength="30" value="' + esc(r.name) + '" placeholder="예: 겨울 딥그린 트리" /></label>' +
         '<div class="field"><span>카테고리</span><div class="chips" id="rfCat">' +
@@ -1137,6 +1177,7 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
         if (t) {
           Object.assign(t, data);
           delete t.sample;
+          delete t.preset;
         }
       } else {
         S.recipes.unshift(Object.assign({ id: uid() }, data));
@@ -1151,6 +1192,8 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
     if (delBtn) {
       delBtn.addEventListener('click', function () {
         if (!confirm('이 아트를 지울까요?')) return;
+        var gone = S.recipes.filter(function (x) { return x.id === id; })[0];
+        if (gone && gone.preset) S.removedPresets = (S.removedPresets || []).concat([id]);
         S.recipes = S.recipes.filter(function (x) { return x.id !== id; });
         saveNow();
         renderRecipes();
