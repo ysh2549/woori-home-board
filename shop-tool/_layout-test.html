@@ -17,5 +17,16 @@
   <div class="col"><p>360px</p><iframe src="./?v=6" width="360" height="800"></iframe></div>
   <div class="col"><p>320px</p><iframe src="./?v=6" width="320" height="800"></iframe></div>
 </div>
+<script>
+  window.addEventListener('load', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) {
+      try {
+        var d = f.contentDocument;
+        var b = d.querySelector('[data-sub="recipe"]');
+        if (b) b.click();
+      } catch (e) {}
+    });
+  });
+</script>
 </body>
 </html>
