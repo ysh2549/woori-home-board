@@ -66,6 +66,10 @@ function measure(w, f) {
     v.textContent = w + 'px · ' + (ok ? 'OK' : 'CHECK');
     v.style.color = ok ? '#5f5' : '#f66';
     f.parentNode.insertBefore(v, f);
+    if (tree) {
+      var top = box.top + f.contentWindow.scrollY;
+      f.contentWindow.scrollTo(0, Math.max(0, Math.round(top - 26)));
+    }
   }, 900);
 }
 </script>
