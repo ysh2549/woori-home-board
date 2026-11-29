@@ -224,12 +224,12 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
 .rc-price{margin-top:8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .rc-price small{font-weight:400;color:var(--muted-2);font-size:12px;margin-left:6px}
 .rc-img{
-  display:block;width:100%;height:150px;object-fit:cover;object-position:center 40%;
+  display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center 50%;
   border-radius:10px;border:1px solid var(--line);background:#F4EFEC;margin-bottom:11px;
 }
 .rc-tag.preset{color:#9A4A61;background:var(--pink-soft);border-color:var(--pink-line)}
 .sheet-img{
-  display:block;width:100%;height:200px;object-fit:cover;object-position:center 38%;
+  display:block;width:100%;height:auto;
   border-radius:12px;border:1px solid var(--line);background:#F4EFEC;margin:2px 0 12px;
 }
 .empty-note{
@@ -708,7 +708,8 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
       colors: '레드 무광 : 바이레드 9번 + 매트탑 / 포인트 : 누드 시럽(투명) + 유광탑',
       parts: '반진주 10호·11호 + 실버 쇠볼(반참) 2호',
       mins: '', price: '',
-      img: 'assets/red-mat-pearl.jpg'
+      img: 'assets/red-mat-pearl-card.jpg',
+      imgFull: 'assets/red-mat-pearl.jpg'
     }
   ];
 
@@ -1128,7 +1129,7 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
       '<div class="sheet-head"><h3>' + (isEdit ? '아트 수정' : '새 아트 등록') + '</h3>' +
         '<button type="button" class="x" data-close="1" aria-label="닫기">✕</button></div>' +
       '<div class="sheet-body">' +
-        (r.img ? '<img class="sheet-img" src="' + esc(r.img) + '" alt="' + esc((r.name || '아트') + ' 참고 이미지') + '" />' : '') +
+        (r.imgFull || r.img ? '<img class="sheet-img" src="' + esc(r.imgFull || r.img) + '" alt="' + esc((r.name || '아트') + ' 참고 이미지') + '" />' : '') +
         '<label class="field"><span>아트 이름</span>' +
           '<input class="input" id="rfName" maxlength="30" value="' + esc(r.name) + '" placeholder="예: 겨울 딥그린 트리" /></label>' +
         '<div class="field"><span>카테고리</span><div class="chips" id="rfCat">' +
