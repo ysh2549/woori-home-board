@@ -1319,6 +1319,9 @@ textarea.input{min-height:60px;resize:vertical;line-height:1.5}
     var fixedEl = $('#fixedInput');
     if (document.activeElement !== fixedEl) fixedEl.value = S.caption.fixed || '';
 
+    var pointEl = $('#pointInput');
+    if (document.activeElement !== pointEl) pointEl.value = S.caption.point || '';
+
     var chips = (S.savedPhrases || []).map(function (ph, i) {
       return '<button type="button" class="chip sm-amt" data-phrase="' + i + '">' + esc(ph.length > 18 ? ph.slice(0, 18) + '…' : ph) + '</button>';
     }).join('');
